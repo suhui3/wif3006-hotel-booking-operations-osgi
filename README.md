@@ -1,81 +1,74 @@
-# HotelBookingApp
+# Hotel Booking & Operations System (OSGi version)
 
-`HotelBookingApp` is a minimalistic web application designed to simplify the hotel reservation process for both customers and hotel managers. It is crafted with Java and Spring Boot in backend, and Thymeleaf in frontend. The system adheres to the Model-View-Controller (MVC) architectural pattern.
+WIF3006 Component-Based Software Engineering, Group 2. This is the OSGi version of our Spring Boot system. It is based on [HotelBookingApp](https://github.com/kayaalpkoker/HotelBookingApp) (MIT License).
 
-## Features
+It runs on Apache Karaf 4.4.14, which uses Apache Felix as its OSGi framework.
 
-- **User Registration & Management**: Users can register, login, and manage their profiles. Various data validations (e.g. strong password requirement) have been implemented.
-- **Hotel Management**: Hotel managers can add/edit hotels, specifying details (e.g. name, address, room counts, prices) in a single interface.
-- **Hotel Search**: Enables customers to search for available hotels based on location and check-in/check-out dates.
-- **Hotel Listing**: Displays a list of available hotels with relevant details such as name, available room counts, and prices.
-- **Hotel Details**: Provides in-depth information on hotels, including name, address, room availability, pricing, and an interactive map leveraging the Nominatim geocoding API and Leaflet library.
-- **Room Booking**: Customers can select the desired number of rooms and get redirected to payment for finalizing the reservation.
-- **Payment Processing**: Secure credit card payment with validations like Luhn checks and custom validators for expiry dates and CVV. (No third-party payment gateways are implemented.)
-- **Booking Management**: Customers and hotel managers can view their bookings through the dashboard.
-- **Admin Panel**: Allows administrators to manage users, hotels, rooms, and bookings.
-- **Responsive Design**: The app is optimized for various devices including desktops, tablets, and smartphones.
+## Set up once
 
-## Technology Stack
+You need JDK 17 and MySQL 8. Run all commands from the folder of this repository.
 
-- **Backend**:
-  - Java 17
-  - Spring Boot 3.1.1
-  - MVC Architecture (Spring Web MVC 6.0.10)
-- **Frontend**:
-  - Thymeleaf 3.1.1
-  - Bootstrap 5.3.0
-  - Bootstrap Icons 1.10.5
-  - jQuery 3.7.0
-  - jQuery-UI 1.13.2
-  - Leaflet 1.9.4 (interactive maps)
-- **Database**:
-  - MySQL
-- **Security**:
-  - Spring Security 6.1.1 (authentication and authorization)
-- **Other Tools**:
-  - Lombok (boilerplate code reduction)
-  - Thymeleaf extras and layout dialect (enhanced UI functionality)
+1. Use JDK 17 in every terminal where you build or start Karaf. On macOS:
 
-## Prerequisites
-
-- Java JDK 17
-- Maven
-- MySQL
-
-## Installation & Running
-
-1. Clone the repository:
    ```sh
-   git clone https://github.com/kayaalpkoker/HotelBookingApp.git
+   export JAVA_HOME=$(/usr/libexec/java_home -v 17)
    ```
-   
-2. Navigate to the project directory::
+
+2. Download Karaf and unpack it into the folder `karaf` (ignored by Git). On Windows, use the [.zip file](https://archive.apache.org/dist/karaf/4.4.14/apache-karaf-4.4.14.zip).
+
    ```sh
-   cd HotelBookingApp
+   mkdir -p karaf
+   curl -L https://archive.apache.org/dist/karaf/4.4.14/apache-karaf-4.4.14.tar.gz | tar xz -C karaf
    ```
-   
-3. Install the dependencies::
+
+3. Create the database `hotel_booking_osgi` and its user. The example is for MySQL in a Docker container named `hotel-mysql`.
+
    ```sh
-   mvn install
+   docker exec -i hotel-mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD"' < database/create-database.sql
    ```
-   
-4. Update application.properties with your MySQL database configurations.
-   
-6. Run the application:
-   ```sh
-   mvn spring-boot:run
-   ```
-   
-7. Access the application via your browser at http://localhost:8080/.
 
-## Screenshots
+## Build and run
 
-tbd
+```sh
+./mvnw install
+karaf/apache-karaf-4.4.14/bin/karaf clean
+```
 
-## Contribution
+`clean` removes the bundles of the last run. Then type in the Karaf console:
 
-Pull requests are welcome. For significant changes, kindly open an issue first to discuss the proposed modification.
+```
+feature:repo-add mvn:hotelbooking/hotelbooking.features/1.0.0-SNAPSHOT/xml/features
+feature:install hotelbooking-rooms
+rooms:numbers DOUBLE 3
+```
 
-## License
+Stop the implementation and start it again. The commands of the client disappear and come back:
 
-MIT License. Refer to `LICENSE` for more details.
+```
+bundle:stop hotelbooking.rooms.impl
+scr:list
+bundle:start hotelbooking.rooms.impl
+```
+
+Leave Karaf with `shutdown -f`.
+
+| Feature | What it installs |
+|---|---|
+| `hotelbooking-rooms` | Interface, implementation and client bundles |
+| `hotelbooking-rooms-test` | The same, and the test driver bundle. It prints its results in the console |
+| `hotelbooking-database` | Hibernate, transactions and the connection to MySQL |
+| `hotelbooking-storagetest` | The storage test. It compares two ways to save data. Cases 6 and 8 each fail for one of them |
+
+## Bundles
+
+Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` are written by hand, in `src/main/resources/META-INF`.
+
+| Bundle | Contents |
+|---|---|
+| `hotelbooking.model` | Classes shared by all bundles |
+| `hotelbooking.rooms.ifce` | Interface only |
+| `hotelbooking.rooms.impl` | Implementation. Exports no package |
+| `hotelbooking.rooms.client` | Shell commands. Knows only the interface |
+| `hotelbooking.rooms.test` | Test driver |
+
+If you use a class from another bundle, add its package to `Import-Package`. Maven does not notice a missing one: it shows up only when the bundle runs in Karaf.

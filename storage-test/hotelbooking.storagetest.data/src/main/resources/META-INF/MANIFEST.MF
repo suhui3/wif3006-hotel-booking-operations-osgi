@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Storage Test Data
+Bundle-SymbolicName: hotelbooking.storagetest.data
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: javax.persistence;version="2.2",
+ org.hibernate.proxy
+Export-Package: hotelbooking.storagetest.data
+Meta-Persistence: META-INF/persistence.xml

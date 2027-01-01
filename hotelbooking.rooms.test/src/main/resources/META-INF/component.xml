@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.rooms.test.RoomNumbering">
+    <implementation class="hotelbooking.rooms.test.TestRoomNumbering"/>
+    <reference bind="setRoomNumbering" cardinality="1..1"
+               interface="hotelbooking.rooms.ifce.IRoomNumbering"
+               name="IRoomNumbering"
+               policy="static"/>
+</scr:component>

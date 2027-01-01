@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.storagetest.test.emf">
+        <implementation class="hotelbooking.storagetest.test.TestStorage"/>
+        <property name="storage" value="emf"/>
+        <reference bind="setHotelStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IHotelStore"
+                   name="IHotelStore"
+                   policy="static"
+                   target="(storage=emf)"/>
+        <reference bind="setBookingStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IBookingStore"
+                   name="IBookingStore"
+                   policy="static"
+                   target="(storage=emf)"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.storagetest.test.template">
+        <implementation class="hotelbooking.storagetest.test.TestStorage"/>
+        <property name="storage" value="template"/>
+        <reference bind="setHotelStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IHotelStore"
+                   name="IHotelStore"
+                   policy="static"
+                   target="(storage=template)"/>
+        <reference bind="setBookingStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IBookingStore"
+                   name="IBookingStore"
+                   policy="static"
+                   target="(storage=template)"/>
+    </scr:component>
+
+</components>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.storagetest.hotels.impl.EmfHotelStore">
+        <implementation class="hotelbooking.storagetest.hotels.impl.EmfHotelStore"/>
+        <property name="storage" value="emf"/>
+        <service>
+            <provide interface="hotelbooking.storagetest.ifce.IHotelStore"/>
+        </service>
+        <reference bind="bindEMF" cardinality="1..1"
+                   interface="javax.persistence.EntityManagerFactory"
+                   name="EntityManagerFactory"
+                   policy="static"
+                   target="(osgi.unit.name=storagetest)"/>
+        <reference bind="bindTransactionManager" cardinality="1..1"
+                   interface="javax.transaction.TransactionManager"
+                   name="TransactionManager"
+                   policy="static"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.storagetest.hotels.impl.TemplateHotelStore">
+        <implementation class="hotelbooking.storagetest.hotels.impl.TemplateHotelStore"/>
+        <property name="storage" value="template"/>
+        <service>
+            <provide interface="hotelbooking.storagetest.ifce.IHotelStore"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=storagetest)"/>
+    </scr:component>
+
+</components>

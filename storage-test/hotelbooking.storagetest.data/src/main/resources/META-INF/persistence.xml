@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence" version="2.2">
+
+    <!-- Karaf publishes the EntityManagerFactory of this unit as a service, with osgi.unit.name=storagetest -->
+    <persistence-unit name="storagetest" transaction-type="JTA">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <jta-data-source>osgi:service/javax.sql.DataSource/(osgi.jndi.service.name=hotelbooking)</jta-data-source>
+        <class>hotelbooking.storagetest.data.TestHotel</class>
+        <class>hotelbooking.storagetest.data.TestBooking</class>
+        <class>hotelbooking.storagetest.data.TestNightPrice</class>
+        <class>hotelbooking.storagetest.data.TestPayment</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <!-- Without this, Hibernate logs an error while it asks the pooled connection for details it does not need -->
+            <property name="hibernate.temp.use_jdbc_metadata_defaults" value="false"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>
