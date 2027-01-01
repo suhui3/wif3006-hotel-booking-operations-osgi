@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lists the bundles that Karaf installs together. Karaf reads the JARs from the local Maven repository (mvnw install). -->
+<features name="hotelbooking-1.0.0" xmlns="http://karaf.apache.org/xmlns/features/v1.6.0">
+
+    <!-- Hibernate, transactions and the connection to MySQL. See database/create-database.sql -->
+    <feature name="hotelbooking-database" version="1.0.0" description="Database connection">
+        <feature>scr</feature>
+        <feature>transaction</feature>
+        <feature>jndi</feature>
+        <feature version="[2,3)">jpa</feature>
+        <feature version="[5,6)">hibernate</feature>
+        <feature>pax-jdbc-config</feature>
+        <feature>pax-jdbc-pool-dbcp2</feature>
+        <bundle>mvn:com.mysql/mysql-connector-j/8.4.0</bundle>
+        <bundle>mvn:org.ops4j.pax.jdbc/pax-jdbc-mysql/1.5.7</bundle>
+        <!-- xa=true is needed: without it, every write is saved at once and nothing can be rolled back -->
+        <config name="org.ops4j.datasource-hotelbooking">
+            osgi.jdbc.driver.name = mysql
+            dataSourceName = hotelbooking
+            url = jdbc:mysql://localhost:3306/hotel_booking_osgi
+            user = hotel_osgi
+            password = hotel_osgi_dev
+            pool = dbcp2
+            xa = true
+        </config>
+    </feature>
+
+    <feature name="hotelbooking-rooms" version="1.0.0" description="Module 2: interface, implementation and client bundles">
+        <feature>scr</feature>
+        <bundle>mvn:hotelbooking/hotelbooking.model/1.0.0-SNAPSHOT</bundle>
+        <bundle>mvn:hotelbooking/hotelbooking.rooms.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle>mvn:hotelbooking/hotelbooking.rooms.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle>mvn:hotelbooking/hotelbooking.rooms.client/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
+    <!-- Test driver. Not installed for the demo -->
+    <feature name="hotelbooking-rooms-test" version="1.0.0" description="Module 2: test driver bundle">
+        <feature>hotelbooking-rooms</feature>
+        <bundle>mvn:hotelbooking/hotelbooking.rooms.test/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
+    <!-- Storage test (decision D9). Not part of the system -->
+    <feature name="hotelbooking-storagetest" version="1.0.0" description="Storage test">
+        <!-- "prerequisite" and the later start level (the default is 80) make the database ready before these bundles start -->
+        <feature prerequisite="true">hotelbooking-database</feature>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.data/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.hotels.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.bookings.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.test/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
+</features>

@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Storage Test Driver
+Bundle-SymbolicName: hotelbooking.storagetest.test
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.storagetest.ifce
+Service-Component: META-INF/component.xml

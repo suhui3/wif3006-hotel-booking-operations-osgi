@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.storagetest.bookings.impl.EmfBookingStore">
+        <implementation class="hotelbooking.storagetest.bookings.impl.EmfBookingStore"/>
+        <property name="storage" value="emf"/>
+        <service>
+            <provide interface="hotelbooking.storagetest.ifce.IBookingStore"/>
+        </service>
+        <reference bind="bindEMF" cardinality="1..1"
+                   interface="javax.persistence.EntityManagerFactory"
+                   name="EntityManagerFactory"
+                   policy="static"
+                   target="(osgi.unit.name=storagetest)"/>
+        <reference bind="bindTransactionManager" cardinality="1..1"
+                   interface="javax.transaction.TransactionManager"
+                   name="TransactionManager"
+                   policy="static"/>
+        <reference bind="bindHotelStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IHotelStore"
+                   name="HotelStore"
+                   policy="static"
+                   target="(storage=emf)"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.storagetest.bookings.impl.TemplateBookingStore">
+        <implementation class="hotelbooking.storagetest.bookings.impl.TemplateBookingStore"/>
+        <property name="storage" value="template"/>
+        <service>
+            <provide interface="hotelbooking.storagetest.ifce.IBookingStore"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=storagetest)"/>
+        <reference bind="bindHotelStore" cardinality="1..1"
+                   interface="hotelbooking.storagetest.ifce.IHotelStore"
+                   name="HotelStore"
+                   policy="static"
+                   target="(storage=template)"/>
+    </scr:component>
+
+</components>

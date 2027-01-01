@@ -1,0 +1,9 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Rooms Test Driver
+Bundle-SymbolicName: hotelbooking.rooms.test
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.model.enums,
+ hotelbooking.rooms.ifce
+Service-Component: META-INF/component.xml
