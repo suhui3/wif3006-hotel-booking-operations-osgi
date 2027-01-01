@@ -1,0 +1,83 @@
+package hotelbooking.reservation.ifce;
+
+import hotelbooking.model.Booking;
+import hotelbooking.model.dto.BookingDTO;
+import hotelbooking.model.dto.BookingInitiationDTO;
+import hotelbooking.model.dto.CancellationDTO;
+import hotelbooking.model.dto.PaymentDetailsDTO;
+import hotelbooking.model.enums.BookingStatus;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+public interface IBookingService {
+
+    Booking saveBooking(BookingInitiationDTO bookingInitiationDTO, Long customerId);
+
+    /**
+     * Saves the booking, its payment and the price of each night together, or nothing at all.
+     *
+     * @param points the loyalty points to redeem, or 0
+     * @throws hotelbooking.model.exception.RoomsUnavailableException if too few rooms are free
+     * @throws hotelbooking.model.exception.PriceChangedException if the total is not the current price
+     * @throws hotelbooking.model.exception.PaymentDeclinedException if the payment is declined
+     */
+    BookingDTO confirmBooking(BookingInitiationDTO bookingInitiationDTO, Long userId, long points, PaymentDetailsDTO paymentDetails);
+
+    List<BookingDTO> findAllBookings();
+
+    BookingDTO findBookingById(Long bookingId);
+
+    List<BookingDTO> findBookingsByCustomerId(Long customerId);
+
+    BookingDTO findBookingByIdAndCustomerId(Long bookingId, Long customerId);
+
+    List<BookingDTO> findBookingsByManagerId(Long managerId);
+
+    BookingDTO findBookingByIdAndManagerId(Long bookingId, Long managerId);
+
+    BookingDTO mapBookingModelToBookingDto(Booking booking);
+
+    /**
+     * Changes the status for the customer of the booking, or for a manager or staff member of its hotel.
+     * Who may make which change, and when, is in BookingStatusRules. A change to CANCELLED also gives the refund, as
+     * in cancelBooking.
+     *
+     * @throws hotelbooking.model.exception.NotFoundException if the booking does not exist or is not theirs
+     * @throws IllegalStateException if the change is not allowed
+     * @throws hotelbooking.model.exception.ConcurrentChangeException if someone else changed the booking meanwhile
+     */
+    BookingDTO changeStatus(Long bookingId, BookingStatus newStatus, Long actorUserId);
+
+    /**
+     * What the user would get back if they cancelled the booking today (UC-13). Changes nothing.
+     *
+     * @throws hotelbooking.model.exception.NotFoundException if the booking does not exist or is not theirs
+     * @throws IllegalStateException if it cannot be cancelled. The message can be shown to the user.
+     */
+    CancellationDTO previewCancellation(Long bookingId, Long actorUserId);
+
+    /**
+     * Cancels the booking, records the refund and returns the loyalty points together, or does nothing at all. The
+     * rules are in RefundPolicy. The points are returned only with a refund.
+     *
+     * @param expectedRefund the refund the user saw
+     * @throws IllegalStateException if it cannot be cancelled, or if the refund is not the one the user saw
+     * @throws hotelbooking.model.exception.ConcurrentChangeException if someone else changed the booking meanwhile
+     */
+    BookingDTO cancelBooking(Long bookingId, Long actorUserId, BigDecimal expectedRefund);
+
+    /**
+     * Marks a booking as no-show, with the same checks and exceptions as changeStatus.
+     *
+     * @param managerUserId the manager's user id, or null for the daily job
+     */
+    void markNoShow(Long bookingId, Long managerUserId);
+
+    /**
+     * The statuses a manager can choose today.
+     */
+    List<BookingStatus> getAllowedNextStatusesForManager(BookingDTO booking);
+
+    List<BookingDTO> findByHotelAndStatus(Long hotelId, BookingStatus status);
+}

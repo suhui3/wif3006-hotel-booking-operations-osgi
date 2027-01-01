@@ -25,23 +25,48 @@
         </config>
     </feature>
 
-    <feature name="hotelbooking-rooms" version="1.0.0" description="Module 2: interface, implementation and client bundles">
-        <feature>scr</feature>
-        <bundle>mvn:hotelbooking/hotelbooking.model/1.0.0-SNAPSHOT</bundle>
-        <bundle>mvn:hotelbooking/hotelbooking.rooms.ifce/1.0.0-SNAPSHOT</bundle>
-        <bundle>mvn:hotelbooking/hotelbooking.rooms.impl/1.0.0-SNAPSHOT</bundle>
-        <bundle>mvn:hotelbooking/hotelbooking.rooms.client/1.0.0-SNAPSHOT</bundle>
+    <!-- "prerequisite" and the later start level (the default is 80) make the database ready before our bundles start -->
+    <feature name="hotelbooking-shared" version="1.0.0" description="Shared part: model, all interfaces, Booking Data and login">
+        <feature prerequisite="true">hotelbooking-database</feature>
+        <feature>hibernate-validator</feature>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.model/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.guest.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.reservation.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.frontdesk.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.experience.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.bookingdata.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.bookingdata.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.login.ifce/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.login.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.login.client/1.0.0-SNAPSHOT</bundle>
     </feature>
 
-    <!-- Test driver. Not installed for the demo -->
+    <feature name="hotelbooking-rooms" version="1.0.0" description="Module 2: implementation and client bundles">
+        <feature>hotelbooking-shared</feature>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.impl/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.client/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
+    <feature name="hotelbooking-demodata" version="1.0.0" description="Demo accounts, hotels and rooms">
+        <feature>hotelbooking-rooms</feature>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.demodata/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
+    <!-- Test drivers. Not installed for the demo -->
+    <feature name="hotelbooking-shared-test" version="1.0.0" description="Shared part: test driver bundles">
+        <feature>hotelbooking-shared</feature>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.bookingdata.test/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.login.test/1.0.0-SNAPSHOT</bundle>
+    </feature>
+
     <feature name="hotelbooking-rooms-test" version="1.0.0" description="Module 2: test driver bundle">
         <feature>hotelbooking-rooms</feature>
-        <bundle>mvn:hotelbooking/hotelbooking.rooms.test/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.test/1.0.0-SNAPSHOT</bundle>
     </feature>
 
     <!-- Storage test (decision D9). Not part of the system -->
     <feature name="hotelbooking-storagetest" version="1.0.0" description="Storage test">
-        <!-- "prerequisite" and the later start level (the default is 80) make the database ready before these bundles start -->
         <feature prerequisite="true">hotelbooking-database</feature>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.data/1.0.0-SNAPSHOT</bundle>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.storagetest.ifce/1.0.0-SNAPSHOT</bundle>

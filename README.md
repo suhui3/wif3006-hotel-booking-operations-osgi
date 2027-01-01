@@ -6,7 +6,7 @@ It runs on Apache Karaf 4.4.14, which uses Apache Felix as its OSGi framework.
 
 ## Set up once
 
-You need JDK 17 and MySQL 8. Run all commands from the folder of this repository.
+You need JDK 17 and MySQL 8, and MySQL must be running whenever you start Karaf. Run all commands from the folder of this repository.
 
 1. Use JDK 17 in every terminal where you build or start Karaf. On macOS:
 
@@ -38,11 +38,18 @@ karaf/apache-karaf-4.4.14/bin/karaf clean
 
 ```
 feature:repo-add mvn:hotelbooking/hotelbooking.features/1.0.0-SNAPSHOT/xml/features
-feature:install hotelbooking-rooms
+feature:install hotelbooking-demodata
+```
+
+The first start creates the tables and the demo data. Now log in and try a command:
+
+```
+hotel:login manager1@hotel.com 1
+hotel:whoami
 rooms:numbers DOUBLE 3
 ```
 
-Stop the implementation and start it again. The commands of the client disappear and come back:
+Stop an implementation and start it again. The commands of its client disappear and come back:
 
 ```
 bundle:stop hotelbooking.rooms.impl
@@ -52,11 +59,42 @@ bundle:start hotelbooking.rooms.impl
 
 Leave Karaf with `shutdown -f`.
 
+### Demo accounts
+
+The password is `1` for all accounts except `loyalty@hotel.com`, which has `demo123`.
+
+| Account | Role |
+|---|---|
+| `admin@hotel.com` | Admin |
+| `manager1@hotel.com` | Manager of the three Istanbul hotels |
+| `manager2@hotel.com` | Manager of the four Berlin hotels |
+| `customer1@hotel.com`, `customer2@hotel.com`, `guest1@hotel.com` to `guest4@hotel.com`, `loyalty@hotel.com` | Customer |
+| `staff1@hotel.com` to `staff8@hotel.com` | Hotel staff. `staff1` and `staff2` work at the small Camel Boutique Hotel Berlin |
+
+To start again with new demo data, drop the database `hotel_booking_osgi` and repeat step 3 of the set-up.
+
+### Two accounts at the same time
+
+Each console has its own login. Karaf allows a second console only after this change, made once while it is stopped:
+
+1. In `karaf/apache-karaf-4.4.14/etc/org.apache.karaf.shell.cfg`, set `sshHost = 127.0.0.1`, so that only your own computer can connect.
+2. In `users.properties` in the same folder, remove the `#` at the start of the lines `#karaf = ...` and `#_g_\:admingroup = ...`.
+
+Start Karaf, and open the second console in another terminal:
+
+```sh
+karaf/apache-karaf-4.4.14/bin/client -u karaf -p karaf
+```
+
+### Features
+
 | Feature | What it installs |
 |---|---|
-| `hotelbooking-rooms` | Interface, implementation and client bundles |
-| `hotelbooking-rooms-test` | The same, and the test driver bundle. It prints its results in the console |
 | `hotelbooking-database` | Hibernate, transactions and the connection to MySQL |
+| `hotelbooking-shared` | The database, the model, all interface bundles, Booking Data and the login |
+| `hotelbooking-rooms` | The shared part, and the implementation and client of Module 2 |
+| `hotelbooking-demodata` | Module 2 and the demo accounts, hotels and rooms |
+| `hotelbooking-shared-test`, `hotelbooking-rooms-test` | The test driver bundles. They print their results in the console |
 | `hotelbooking-storagetest` | The storage test. It compares two ways to save data. Cases 6 and 8 each fail for one of them |
 
 ## Bundles
@@ -65,10 +103,26 @@ Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` ar
 
 | Bundle | Contents |
 |---|---|
-| `hotelbooking.model` | Classes shared by all bundles |
-| `hotelbooking.rooms.ifce` | Interface only |
-| `hotelbooking.rooms.impl` | Implementation. Exports no package |
-| `hotelbooking.rooms.client` | Shell commands. Knows only the interface |
-| `hotelbooking.rooms.test` | Test driver |
+| `hotelbooking.model` | Entities, DTOs, enums, exceptions and input validation. Shared by all bundles, because the entities link to each other |
+| `hotelbooking.bookingdata` `.ifce` `.impl` `.test` | Read-only booking data, so that other modules do not depend on Module 3 |
+| `hotelbooking.login` `.ifce` `.impl` `.client` `.test` | Login per console, role check and password hashing |
+| `hotelbooking.guest.ifce` | Module 1: accounts and loyalty |
+| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. So far only the room numbers are implemented |
+| `hotelbooking.reservation.ifce` | Module 3: bookings, payment, refund and bill |
+| `hotelbooking.frontdesk.ifce` | Module 4: staff, front desk and housekeeping |
+| `hotelbooking.experience.ifce` | Module 5: hotel search, ranking, reviews and service requests |
+| `hotelbooking.demodata` | Demo accounts, hotels and rooms |
 
-If you use a class from another bundle, add its package to `Import-Package`. Maven does not notice a missing one: it shows up only when the bundle runs in Karaf.
+An `.ifce` bundle has only interfaces. An `.impl` bundle exports no package. A `.client` bundle offers shell commands and knows only the interfaces. A `.test` bundle is a test driver.
+
+## Add a module
+
+1. Copy `hotelbooking.rooms.impl`, `.client` and `.test`, and change the names in `pom.xml`, `MANIFEST.MF` and `component.xml`. Add the new bundles to the root `pom.xml` and to `hotelbooking.features/features.xml`.
+2. Implement the interfaces that are already in the `.ifce` bundle of the module. To save data, bind `JpaTemplate` as in `hotelbooking.bookingdata.impl`.
+   - `jpaTemplate.tx(em -> ...)` joins the running transaction, or starts one. An exception undoes everything in it.
+   - Inside `TransactionType.RequiresNew`, only insert new rows. Changes to existing rows are lost there without an error.
+   - If something does not exist or is not the user's, throw `NotFoundException`.
+3. In a command, first call `loginService.requireRole(...)`, and then `InputValidator.requireValid(...)` for what the user typed.
+4. Return DTOs to a client, not entities. Outside a transaction, the linked objects of an entity can no longer be loaded.
+5. If you use a class from another bundle, add its package to `Import-Package`. Maven does not notice a missing one: it shows up only when the bundle runs in Karaf.
+6. Add demo data as one more component in `hotelbooking.demodata`. Let it check first whether its data already exists, because it runs at every start.

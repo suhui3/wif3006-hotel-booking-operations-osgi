@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.login.test.Login">
+    <implementation class="hotelbooking.login.test.TestLogin"/>
+    <reference bind="setLoginService" cardinality="1..1"
+               interface="hotelbooking.login.ifce.ILoginService"
+               name="ILoginService"
+               policy="static"/>
+    <reference bind="setPasswordHasher" cardinality="1..1"
+               interface="hotelbooking.login.ifce.IPasswordHasher"
+               name="IPasswordHasher"
+               policy="static"/>
+    <reference bind="setJpaTemplate" cardinality="1..1"
+               interface="org.apache.aries.jpa.template.JpaTemplate"
+               name="JpaTemplate"
+               policy="static"
+               target="(osgi.unit.name=hotelbooking)"/>
+</scr:component>

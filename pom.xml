@@ -11,11 +11,27 @@
 
     <!-- One project per bundle, and the list of bundles for Karaf (features) -->
     <modules>
+        <!-- Shared part -->
         <module>hotelbooking.model</module>
+        <module>hotelbooking.bookingdata.ifce</module>
+        <module>hotelbooking.bookingdata.impl</module>
+        <module>hotelbooking.bookingdata.test</module>
+        <module>hotelbooking.login.ifce</module>
+        <module>hotelbooking.login.impl</module>
+        <module>hotelbooking.login.client</module>
+        <module>hotelbooking.login.test</module>
+
+        <!-- Modules 1 to 5 -->
+        <module>hotelbooking.guest.ifce</module>
         <module>hotelbooking.rooms.ifce</module>
         <module>hotelbooking.rooms.impl</module>
         <module>hotelbooking.rooms.client</module>
         <module>hotelbooking.rooms.test</module>
+        <module>hotelbooking.reservation.ifce</module>
+        <module>hotelbooking.frontdesk.ifce</module>
+        <module>hotelbooking.experience.ifce</module>
+
+        <module>hotelbooking.demodata</module>
         <module>hotelbooking.features</module>
 
         <!-- Storage test (decision D9). Not part of the system -->
@@ -62,6 +78,24 @@
                 <groupId>org.apache.aries.jpa</groupId>
                 <artifactId>org.apache.aries.jpa.api</artifactId>
                 <version>2.7.3</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.hibernate</groupId>
+                <artifactId>hibernate-core</artifactId>
+                <version>5.6.15.Final</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.hibernate.validator</groupId>
+                <artifactId>hibernate-validator</artifactId>
+                <version>7.0.7.Final</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>org.apache.felix.gogo.runtime</artifactId>
+                <version>1.1.6</version>
                 <scope>provided</scope>
             </dependency>
             <dependency>

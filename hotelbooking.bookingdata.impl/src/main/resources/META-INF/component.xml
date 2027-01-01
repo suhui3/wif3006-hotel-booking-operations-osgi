@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.bookingdata.impl.BookingQueryService">
+    <implementation class="hotelbooking.bookingdata.impl.BookingQueryServiceImpl"/>
+    <service>
+        <provide interface="hotelbooking.bookingdata.ifce.IBookingQueryService"/>
+    </service>
+    <reference bind="bindJpaTemplate" cardinality="1..1"
+               interface="org.apache.aries.jpa.template.JpaTemplate"
+               name="JpaTemplate"
+               policy="static"
+               target="(osgi.unit.name=hotelbooking)"/>
+</scr:component>

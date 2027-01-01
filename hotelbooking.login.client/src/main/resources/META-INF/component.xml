@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- "immediate", the properties and the service make the methods available as shell commands: hotel:login, hotel:whoami, hotel:logout -->
+<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.login.client.Login"
+               immediate="true">
+    <implementation class="hotelbooking.login.client.LoginOSGiClient"/>
+    <property name="osgi.command.scope" value="hotel"/>
+    <property name="osgi.command.function">
+        login
+        whoami
+        logout
+    </property>
+    <service>
+        <provide interface="hotelbooking.login.client.LoginOSGiClient"/>
+    </service>
+    <reference bind="gotService" cardinality="1..1"
+               interface="hotelbooking.login.ifce.ILoginService"
+               name="LoginService"
+               policy="dynamic"
+               unbind="lostService"/>
+</scr:component>
