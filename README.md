@@ -89,6 +89,8 @@ Leave Karaf with `shutdown -f`.
 | UC-07 | Show the pricing rules of a hotel | Manager | `rooms:pricing 7` |
 | UC-07 | Change the weekend surcharge or the long-stay discount, in percent | Manager | `rooms:editPricing 7 weekend 25`<br>`rooms:editPricing 7 longStay 12.5` |
 | UC-07 | Add a peak season with its first night, last night and increase in percent, or delete the one that starts on a date | Manager | `rooms:addSeason 7 "Easter" 2027-03-26 2027-03-29 30`<br>`rooms:deleteSeason 7 2027-03-26` |
+| UC-08 | Put a room out of order from its first blocked night until the day it is back in service. If bookings need the room, they are listed and nothing is saved | Manager | `rooms:block 7 202 2027-03-01 2027-03-03 "Water leak"` |
+| UC-08 | List the rooms that are out of order now or later. Put one back in service with the ID from this list: a block that has already started ends today, a later one is deleted | Manager | `rooms:blocks 7`<br>`rooms:unblock 7 2` |
 | | Suggest room numbers, or check the form of one | Everyone | `rooms:numbers DOUBLE 3`<br>`rooms:check 12a` |
 
 ### Demo accounts
@@ -125,7 +127,7 @@ karaf/apache-karaf-4.4.14/bin/client -u karaf -p karaf
 | `hotelbooking-database` | Hibernate, transactions and the connection to MySQL |
 | `hotelbooking-shared` | The database, the model, all interface bundles, Booking Data and the login |
 | `hotelbooking-rooms` | The shared part, and the implementation, the three pricing rules and the client of Module 2 |
-| `hotelbooking-demodata` | Module 2 and the demo accounts, hotels, rooms and pricing rules |
+| `hotelbooking-demodata` | Module 2 and the demo accounts, hotels, rooms, pricing rules and one out-of-order room |
 | `hotelbooking-shared-test`, `hotelbooking-rooms-test` | The test driver bundles. They print their results in the console |
 | `hotelbooking-storagetest` | The storage test. It compares two ways to save data. Cases 6 and 8 each fail for one of them |
 
@@ -139,12 +141,12 @@ Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` ar
 | `hotelbooking.bookingdata` `.ifce` `.impl` `.test` | Read-only booking data, so that other modules do not depend on Module 3 |
 | `hotelbooking.login` `.ifce` `.impl` `.client` `.test` | Login per console, role check and password hashing |
 | `hotelbooking.guest.ifce` | Module 1: accounts and loyalty |
-| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. Still to do: rooms out of order (UC-08), upgrade (UC-09) and occupancy report (UC-10) |
+| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, out-of-order rooms, upgrade and occupancy report. Still to do: upgrade (UC-09) and occupancy report (UC-10) |
 | `hotelbooking.rule.peakseason`, `.weekend`, `.longstay` | Module 2: one pricing rule each. They implement `IPricingRule`, and `hotelbooking.rooms.impl` uses every rule that is running. A new rule is one more bundle, without a change to the others |
 | `hotelbooking.reservation.ifce` | Module 3: bookings, payment, refund and bill |
 | `hotelbooking.frontdesk.ifce` | Module 4: staff, front desk and housekeeping |
 | `hotelbooking.experience.ifce` | Module 5: hotel search, ranking, reviews and service requests |
-| `hotelbooking.demodata` | Demo accounts, hotels, rooms and pricing rules |
+| `hotelbooking.demodata` | Demo accounts, hotels, rooms, pricing rules and one out-of-order room |
 
 An `.ifce` bundle has only interfaces. An `.impl` bundle exports no package. A `.client` bundle offers shell commands and knows only the interfaces. A `.test` bundle is a test driver.
 

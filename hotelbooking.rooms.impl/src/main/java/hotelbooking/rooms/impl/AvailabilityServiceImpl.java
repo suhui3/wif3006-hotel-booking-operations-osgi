@@ -2,7 +2,6 @@ package hotelbooking.rooms.impl;
 
 import hotelbooking.bookingdata.ifce.IBookingQueryService;
 import hotelbooking.model.dto.MonthlyAvailabilityDTO;
-import hotelbooking.model.dto.OutOfOrderBlockDTO;
 import hotelbooking.model.dto.RoomSelectionDTO;
 import hotelbooking.model.enums.RoomType;
 import hotelbooking.model.exception.RoomsUnavailableException;
@@ -102,7 +101,7 @@ public class AvailabilityServiceImpl implements IAvailabilityService {
     private Map<LocalDate, Integer> freeRoomsPerNight(EntityManager em, Long hotelId, RoomType roomType, int numberedRooms,
                                                       LocalDate from, LocalDate to) {
         return availabilityCalculator.freeRoomsPerNight(numberedRooms,
-                outOfOrderRules.outOfOrderPerNight(findOverlappingBlocks(em, hotelId, roomType, from, to), from, to),
+                outOfOrderRules.outOfOrderPerNight(OutOfOrderQueries.findOverlappingBlocks(em, hotelId, roomType, from, to), from, to),
                 bookingQueryService.bookedRoomsPerNight(hotelId, roomType, from, to));
     }
 
@@ -111,20 +110,6 @@ public class AvailabilityServiceImpl implements IAvailabilityService {
                 .setParameter("hotelId", hotelId)
                 .setParameter("roomType", roomType)
                 .getSingleResult().intValue();
-    }
-
-    // The "to" date is not included, like a check-out date
-    private List<OutOfOrderBlockDTO> findOverlappingBlocks(EntityManager em, Long hotelId, RoomType roomType, LocalDate from, LocalDate to) {
-        return em.createQuery("SELECT new hotelbooking.model.dto.OutOfOrderBlockDTO(" +
-                        "b.id, u.id, u.roomNumber, u.roomType, b.startDate, b.endDate, b.reason) " +
-                        "FROM OutOfOrderBlock b JOIN b.roomUnit u " +
-                        "WHERE u.hotel.id = :hotelId AND u.roomType = :roomType AND b.startDate < :to AND b.endDate > :from",
-                        OutOfOrderBlockDTO.class)
-                .setParameter("hotelId", hotelId)
-                .setParameter("roomType", roomType)
-                .setParameter("from", from)
-                .setParameter("to", to)
-                .getResultList();
     }
 
 }

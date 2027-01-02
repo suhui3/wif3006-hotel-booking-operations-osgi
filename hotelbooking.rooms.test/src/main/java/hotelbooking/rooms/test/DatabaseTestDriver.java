@@ -10,9 +10,12 @@ import hotelbooking.model.User;
 import hotelbooking.model.dto.AddressDTO;
 import hotelbooking.model.dto.HotelRegistrationDTO;
 import hotelbooking.model.dto.RoomDTO;
+import hotelbooking.model.dto.RoomSelectionDTO;
 import hotelbooking.model.enums.BookingStatus;
 import hotelbooking.model.enums.RoleType;
 import hotelbooking.model.enums.RoomType;
+import hotelbooking.model.exception.RoomsUnavailableException;
+import hotelbooking.rooms.ifce.IAvailabilityService;
 import hotelbooking.rooms.ifce.IHotelService;
 import org.apache.aries.jpa.template.JpaTemplate;
 
@@ -156,6 +159,25 @@ abstract class DatabaseTestDriver {
         booking.getBookedRooms().add(BookedRoom.builder().booking(booking).roomType(roomType).count(rooms).build());
         em.persist(booking);
         return booking;
+    }
+
+    /**
+     * Books one suite of a saved hotel in an own transaction, for a case in which others want it at the same moment. The same
+     * order as for a real booking: the check with its lock comes first.
+     *
+     * @return false if no suite is free
+     */
+    protected boolean bookOneSuite(IAvailabilityService availabilityService, SavedHotel hotel, LocalDate checkin, LocalDate checkout) {
+        try {
+            jpaTemplate.tx(em -> {
+                availabilityService.requireAvailable(hotel.id(), checkin, checkout, List.of(new RoomSelectionDTO(RoomType.SUITE, 1)));
+                book(em, hotel.id(), em.getReference(Customer.class, hotel.customerId()), checkin, checkout, BookingStatus.CONFIRMED,
+                        RoomType.SUITE, 1);
+            });
+            return true;
+        } catch (RoomsUnavailableException e) {
+            return false;
+        }
     }
 
     /**

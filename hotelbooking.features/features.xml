@@ -52,7 +52,7 @@
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.client/1.0.0-SNAPSHOT</bundle>
     </feature>
 
-    <feature name="hotelbooking-demodata" version="1.0.0" description="Demo accounts, hotels, rooms and pricing rules">
+    <feature name="hotelbooking-demodata" version="1.0.0" description="Demo accounts, hotels, rooms, pricing rules and an out-of-order room">
         <feature>hotelbooking-rooms</feature>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.demodata/1.0.0-SNAPSHOT</bundle>
     </feature>

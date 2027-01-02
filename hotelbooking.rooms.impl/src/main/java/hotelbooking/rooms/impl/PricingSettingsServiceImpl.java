@@ -49,8 +49,7 @@ public class PricingSettingsServiceImpl implements IPricingSettingsService {
     public void saveSettings(Long hotelId, Long managerId, PricingSettingsDTO settings) {
         jpaTemplate.tx(em -> {
             // The lock makes a second save wait. Without it, two saves at the same moment would get in each other's way, and one fails.
-            HotelQueries.lockHotel(em, hotelId);
-            Hotel hotel = HotelQueries.requireHotelOfManager(em, hotelId, managerId);
+            Hotel hotel = HotelQueries.lockHotelOfManager(em, hotelId, managerId);
 
             Map<String, String> errors = pricingSettingsValidator.validate(settings);
             if (!errors.isEmpty()) {

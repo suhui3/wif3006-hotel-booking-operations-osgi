@@ -35,7 +35,8 @@ final class HotelQueries {
     }
 
     /**
-     * Locks the hotel row until the transaction ends. Used for the final check when a booking is made.
+     * Locks the hotel row until the transaction ends. Used for a new booking, a room block and other changes
+     * that must not happen at the same moment.
      */
     static Hotel lockHotel(EntityManager em, Long hotelId) {
         List<Hotel> hotels = em.createQuery("SELECT h FROM Hotel h WHERE h.id = :id", Hotel.class)
@@ -46,6 +47,14 @@ final class HotelQueries {
             throw new NotFoundException("Hotel not found");
         }
         return hotels.get(0);
+    }
+
+    /**
+     * Locks the hotel row like lockHotel, and then checks the manager.
+     */
+    static Hotel lockHotelOfManager(EntityManager em, Long hotelId, Long managerId) {
+        lockHotel(em, hotelId);
+        return requireHotelOfManager(em, hotelId, managerId);
     }
 
 }

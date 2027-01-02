@@ -105,6 +105,26 @@
                    policy="static"/>
     </scr:component>
 
+    <scr:component name="hotelbooking.rooms.impl.OutOfOrderService">
+        <implementation class="hotelbooking.rooms.impl.OutOfOrderServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IOutOfOrderService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindAvailabilityService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IAvailabilityService"
+                   name="IAvailabilityService"
+                   policy="static"/>
+        <reference bind="bindBookingQueryService" cardinality="1..1"
+                   interface="hotelbooking.bookingdata.ifce.IBookingQueryService"
+                   name="IBookingQueryService"
+                   policy="static"/>
+    </scr:component>
+
     <scr:component name="hotelbooking.rooms.impl.PricingSettingsService">
         <implementation class="hotelbooking.rooms.impl.PricingSettingsServiceImpl"/>
         <service>

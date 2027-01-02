@@ -1,7 +1,6 @@
 package hotelbooking.rooms.test;
 
 import hotelbooking.model.Booking;
-import hotelbooking.model.Customer;
 import hotelbooking.model.HotelManager;
 import hotelbooking.model.OutOfOrderBlock;
 import hotelbooking.model.RoomUnit;
@@ -9,7 +8,6 @@ import hotelbooking.model.dto.MonthlyAvailabilityDTO;
 import hotelbooking.model.dto.RoomSelectionDTO;
 import hotelbooking.model.enums.BookingStatus;
 import hotelbooking.model.enums.RoomType;
-import hotelbooking.model.exception.RoomsUnavailableException;
 import hotelbooking.rooms.ifce.IAvailabilityService;
 import hotelbooking.rooms.ifce.IHotelService;
 import hotelbooking.rooms.ifce.IRoomUnitService;
@@ -170,24 +168,10 @@ public class TestAvailabilityService extends DatabaseTestDriver {
 
     private Object bookLastSuites() {
         return withSavedHotel(hotelService, registration(newName(), 0, 0, 0, 3), hotel -> {
-            int booked = runAtTheSameTime(Collections.nCopies(CUSTOMERS, () -> bookOneSuite(hotel.id(), hotel.customerId())));
+            int booked = runAtTheSameTime(Collections.nCopies(CUSTOMERS, () -> bookOneSuite(availabilityService, hotel, checkin, checkout)));
             return booked + " booked, " + (CUSTOMERS - booked) + " rejected, "
                     + availabilityService.availableForStay(hotel.id(), RoomType.SUITE, checkin, checkout) + " left";
         });
-    }
-
-    // The same order as for a real booking: the check with its lock comes first
-    private boolean bookOneSuite(Long hotelId, Long customerId) {
-        try {
-            jpaTemplate.tx(em -> {
-                availabilityService.requireAvailable(hotelId, checkin, checkout, List.of(new RoomSelectionDTO(RoomType.SUITE, 1)));
-                book(em, hotelId, em.getReference(Customer.class, customerId), checkin, checkout, BookingStatus.CONFIRMED,
-                        RoomType.SUITE, 1);
-            });
-            return true;
-        } catch (RoomsUnavailableException e) {
-            return false;
-        }
     }
 
 }

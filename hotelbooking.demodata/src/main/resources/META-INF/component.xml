@@ -37,6 +37,14 @@
                    interface="hotelbooking.rooms.ifce.IPricingSettingsService"
                    name="IPricingSettingsService"
                    policy="static"/>
+        <reference bind="setRoomUnitService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomUnitService"
+                   name="IRoomUnitService"
+                   policy="static"/>
+        <reference bind="setOutOfOrderService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IOutOfOrderService"
+                   name="IOutOfOrderService"
+                   policy="static"/>
     </scr:component>
 
 </components>

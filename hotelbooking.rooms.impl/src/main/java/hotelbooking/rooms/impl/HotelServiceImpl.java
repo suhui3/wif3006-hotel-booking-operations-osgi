@@ -136,10 +136,7 @@ public class HotelServiceImpl implements IHotelService {
 
     @Override
     public void deleteHotelByIdAndManagerId(Long hotelId, Long managerId) {
-        jpaTemplate.tx(em -> {
-            HotelQueries.lockHotel(em, hotelId);
-            deleteHotel(em, HotelQueries.requireHotelOfManager(em, hotelId, managerId));
-        });
+        jpaTemplate.tx(em -> deleteHotel(em, HotelQueries.lockHotelOfManager(em, hotelId, managerId)));
     }
 
     @Override

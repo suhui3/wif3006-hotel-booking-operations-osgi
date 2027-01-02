@@ -82,6 +82,44 @@
                    policy="static"/>
     </scr:component>
 
+    <scr:component name="hotelbooking.rooms.client.OutOfOrder" immediate="true">
+        <implementation class="hotelbooking.rooms.client.OutOfOrderOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function">
+            blocks
+            block
+            unblock
+        </property>
+        <service>
+            <provide interface="hotelbooking.rooms.client.OutOfOrderOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IOutOfOrderService"
+                   name="OutOfOrderService"
+                   policy="dynamic"
+                   unbind="lostService"/>
+        <reference bind="bindAvailabilityService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IAvailabilityService"
+                   name="IAvailabilityService"
+                   policy="static"/>
+        <reference bind="bindRoomUnitService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomUnitService"
+                   name="IRoomUnitService"
+                   policy="static"/>
+        <reference bind="bindHotelService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelService"
+                   name="IHotelService"
+                   policy="static"/>
+        <reference bind="bindHotelManagerService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelManagerService"
+                   name="IHotelManagerService"
+                   policy="static"/>
+        <reference bind="bindLoginService" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.ILoginService"
+                   name="ILoginService"
+                   policy="static"/>
+    </scr:component>
+
     <scr:component name="hotelbooking.rooms.client.Pricing" immediate="true">
         <implementation class="hotelbooking.rooms.client.PricingOSGiClient"/>
         <property name="osgi.command.scope" value="rooms"/>
