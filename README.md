@@ -44,9 +44,9 @@ feature:install hotelbooking-demodata
 The first start creates the tables and the demo data. Now log in and try a command:
 
 ```
-hotel:login manager1@hotel.com 1
-hotel:whoami
-rooms:numbers DOUBLE 3
+hotel:login manager2@hotel.com 1
+rooms:hotels
+rooms:availability 7
 ```
 
 Stop an implementation and start it again. The commands of its client disappear and come back:
@@ -58,6 +58,24 @@ bundle:start hotelbooking.rooms.impl
 ```
 
 Leave Karaf with `shutdown -f`.
+
+### Commands
+
+`rooms:hotels` shows the ID of each hotel. The examples use hotel 7, the Camel Boutique Hotel Berlin of `manager2@hotel.com`. Put a value with spaces in quotes.
+
+| Use case | What it does | Who | Example |
+|---|---|---|---|
+| | Log in, log out, show who is logged in | Everyone | `hotel:login manager2@hotel.com 1`<br>`hotel:logout`<br>`hotel:whoami` |
+| | List the hotels. An admin sees all, a manager their own | Manager, admin | `rooms:hotels` |
+| | Show one hotel | Manager, admin | `rooms:hotel 7` |
+| | Add a hotel. Each room type is `type:rooms:price` | Manager | `rooms:addHotel "Hotel Example" "Main Street 1" Berlin Germany SINGLE:5:100 DOUBLE:3:150` |
+| | Change `name`, `address`, `city`, `country` or the base price of a room type | Manager, admin | `rooms:editHotel 7 name "New Name"`<br>`rooms:editHotel 7 double 180` |
+| | Delete a hotel without bookings | Manager, admin | `rooms:deleteHotel 7` |
+| UC-06 | Show the free rooms for a stay | Customer, manager | `rooms:free 7 2027-03-15 2027-03-17` |
+| UC-06 | Show the free rooms for each night of a month. Without a month, it is the current one | Manager | `rooms:availability 7 2027-03` |
+| UC-06 | List the numbered rooms | Manager | `rooms:units 7` |
+| UC-06 | Add numbered rooms | Manager | `rooms:addRooms 7 SUITE 402 403` |
+| | Suggest room numbers, or check the form of one | Everyone | `rooms:numbers DOUBLE 3`<br>`rooms:check 12a` |
 
 ### Demo accounts
 
@@ -107,7 +125,7 @@ Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` ar
 | `hotelbooking.bookingdata` `.ifce` `.impl` `.test` | Read-only booking data, so that other modules do not depend on Module 3 |
 | `hotelbooking.login` `.ifce` `.impl` `.client` `.test` | Login per console, role check and password hashing |
 | `hotelbooking.guest.ifce` | Module 1: accounts and loyalty |
-| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. So far only the room numbers are implemented |
+| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. Still to do: pricing (UC-07), rooms out of order (UC-08), upgrade (UC-09) and occupancy report (UC-10) |
 | `hotelbooking.reservation.ifce` | Module 3: bookings, payment, refund and bill |
 | `hotelbooking.frontdesk.ifce` | Module 4: staff, front desk and housekeeping |
 | `hotelbooking.experience.ifce` | Module 5: hotel search, ranking, reviews and service requests |
@@ -122,7 +140,7 @@ An `.ifce` bundle has only interfaces. An `.impl` bundle exports no package. A `
    - `jpaTemplate.tx(em -> ...)` joins the running transaction, or starts one. An exception undoes everything in it.
    - Inside `TransactionType.RequiresNew`, only insert new rows. Changes to existing rows are lost there without an error.
    - If something does not exist or is not the user's, throw `NotFoundException`.
-3. In a command, first call `loginService.requireRole(...)`, and then `InputValidator.requireValid(...)` for what the user typed.
+3. The name of a command is the name of its method, so it cannot have a hyphen. In the method, first call `loginService.requireRole(...)` with the allowed roles, and then `InputValidator.requireValid(...)` for what the user typed.
 4. Return DTOs to a client, not entities. Outside a transaction, the linked objects of an entity can no longer be loaded.
 5. If you use a class from another bundle, add its package to `Import-Package`. Maven does not notice a missing one: it shows up only when the bundle runs in Karaf.
 6. Add demo data as one more component in `hotelbooking.demodata`. Let it check first whether its data already exists, because it runs at every start.

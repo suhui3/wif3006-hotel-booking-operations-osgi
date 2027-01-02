@@ -9,12 +9,20 @@ import java.util.Optional;
 
 public interface IHotelService {
 
-    Hotel saveHotel(HotelRegistrationDTO hotelRegistrationDTO);
+    /**
+     * Saves a hotel of this manager, with its numbered rooms.
+     *
+     * @throws hotelbooking.model.exception.HotelAlreadyExistsException if another hotel has this name
+     */
+    HotelDTO saveHotel(HotelRegistrationDTO hotelRegistrationDTO, Long managerId);
 
     HotelDTO findHotelDtoByName(String name);
 
     HotelDTO findHotelDtoById(Long id);
 
+    /**
+     * Call it inside a transaction, because the hotel loads its rooms only when they are used.
+     */
     Optional<Hotel> findHotelById(Long id);
 
     List<HotelDTO> findAllHotels();

@@ -1,19 +1,85 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- "immediate", the properties and the service make the methods available as shell commands: rooms:numbers, rooms:check -->
-<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.rooms.client.RoomNumbering"
-               immediate="true">
-    <implementation class="hotelbooking.rooms.client.RoomNumberingOSGiClient"/>
-    <property name="osgi.command.scope" value="rooms"/>
-    <property name="osgi.command.function">
-        numbers
-        check
-    </property>
-    <service>
-        <provide interface="hotelbooking.rooms.client.RoomNumberingOSGiClient"/>
-    </service>
-    <reference bind="gotService" cardinality="1..1"
-               interface="hotelbooking.rooms.ifce.IRoomNumbering"
-               name="RoomNumbering"
-               policy="dynamic"
-               unbind="lostService"/>
-</scr:component>
+<!-- "immediate", the properties and the service make the methods available as shell commands, for example rooms:hotels -->
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.rooms.client.RoomNumbering" immediate="true">
+        <implementation class="hotelbooking.rooms.client.RoomNumberingOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function">
+            numbers
+            check
+        </property>
+        <service>
+            <provide interface="hotelbooking.rooms.client.RoomNumberingOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomNumbering"
+                   name="RoomNumbering"
+                   policy="dynamic"
+                   unbind="lostService"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.client.Hotels" immediate="true">
+        <implementation class="hotelbooking.rooms.client.HotelOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function">
+            hotels
+            hotel
+            addHotel
+            editHotel
+            deleteHotel
+        </property>
+        <service>
+            <provide interface="hotelbooking.rooms.client.HotelOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelService"
+                   name="HotelService"
+                   policy="dynamic"
+                   unbind="lostService"/>
+        <reference bind="bindHotelManagerService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelManagerService"
+                   name="IHotelManagerService"
+                   policy="static"/>
+        <reference bind="bindLoginService" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.ILoginService"
+                   name="ILoginService"
+                   policy="static"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.client.Availability" immediate="true">
+        <implementation class="hotelbooking.rooms.client.AvailabilityOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function">
+            free
+            availability
+            units
+            addRooms
+        </property>
+        <service>
+            <provide interface="hotelbooking.rooms.client.AvailabilityOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IAvailabilityService"
+                   name="AvailabilityService"
+                   policy="dynamic"
+                   unbind="lostService"/>
+        <reference bind="bindRoomUnitService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomUnitService"
+                   name="IRoomUnitService"
+                   policy="static"/>
+        <reference bind="bindHotelService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelService"
+                   name="IHotelService"
+                   policy="static"/>
+        <reference bind="bindHotelManagerService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelManagerService"
+                   name="IHotelManagerService"
+                   policy="static"/>
+        <reference bind="bindLoginService" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.ILoginService"
+                   name="ILoginService"
+                   policy="static"/>
+    </scr:component>
+
+</components>

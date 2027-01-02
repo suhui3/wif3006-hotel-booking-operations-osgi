@@ -1,7 +1,108 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<scr:component xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0" name="hotelbooking.rooms.impl.RoomNumbering">
-    <implementation class="hotelbooking.rooms.impl.RoomNumberingImpl"/>
-    <service>
-        <provide interface="hotelbooking.rooms.ifce.IRoomNumbering"/>
-    </service>
-</scr:component>
+<!-- One component for each service, so that a service needs only its own references -->
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.rooms.impl.RoomNumbering">
+        <implementation class="hotelbooking.rooms.impl.RoomNumberingImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IRoomNumbering"/>
+        </service>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.AddressService">
+        <implementation class="hotelbooking.rooms.impl.AddressServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IAddressService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.RoomService">
+        <implementation class="hotelbooking.rooms.impl.RoomServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IRoomService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.RoomUnitService">
+        <implementation class="hotelbooking.rooms.impl.RoomUnitServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IRoomUnitService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindRoomNumbering" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomNumbering"
+                   name="IRoomNumbering"
+                   policy="static"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.HotelManagerService">
+        <implementation class="hotelbooking.rooms.impl.HotelManagerServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IHotelManagerService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.HotelService">
+        <implementation class="hotelbooking.rooms.impl.HotelServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IHotelService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindAddressService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IAddressService"
+                   name="IAddressService"
+                   policy="static"/>
+        <reference bind="bindRoomService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomService"
+                   name="IRoomService"
+                   policy="static"/>
+        <reference bind="bindRoomUnitService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IRoomUnitService"
+                   name="IRoomUnitService"
+                   policy="static"/>
+        <reference bind="bindBookingQueryService" cardinality="1..1"
+                   interface="hotelbooking.bookingdata.ifce.IBookingQueryService"
+                   name="IBookingQueryService"
+                   policy="static"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.rooms.impl.AvailabilityService">
+        <implementation class="hotelbooking.rooms.impl.AvailabilityServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IAvailabilityService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindBookingQueryService" cardinality="1..1"
+                   interface="hotelbooking.bookingdata.ifce.IBookingQueryService"
+                   name="IBookingQueryService"
+                   policy="static"/>
+    </scr:component>
+
+</components>

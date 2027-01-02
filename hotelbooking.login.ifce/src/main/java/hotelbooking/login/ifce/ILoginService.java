@@ -25,12 +25,12 @@ public interface ILoginService {
     Optional<UserDTO> findCurrentUser();
 
     /**
-     * Call this first in every command that is only for one role. The service behind the command must still check that the
-     * hotel or booking belongs to this user.
+     * Call this first in every command that is only for some roles, and name each role that may use it. The service behind
+     * the command must still check that the hotel or booking belongs to this user.
      *
      * @return the current user
      * @throws IllegalStateException if nobody is logged in, or the user has another role. The message can be shown to the user.
      */
-    UserDTO requireRole(RoleType role);
+    UserDTO requireRole(RoleType... roles);
 
 }

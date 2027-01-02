@@ -8,10 +8,13 @@ import hotelbooking.model.enums.RoleType;
 import org.apache.aries.jpa.template.JpaTemplate;
 import org.apache.felix.service.command.Job;
 
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
+import java.util.stream.Collectors;
 
 /**
  * Provides the ILoginService service, see META-INF/component.xml.
@@ -65,11 +68,12 @@ public class LoginServiceImpl implements ILoginService {
     }
 
     @Override
-    public UserDTO requireRole(RoleType role) {
+    public UserDTO requireRole(RoleType... roles) {
         UserDTO user = findCurrentUser()
                 .orElseThrow(() -> new IllegalStateException("Log in first: hotel:login <email> <password>"));
-        if (user.getRole().getRoleType() != role) {
-            throw new IllegalStateException("This needs the role " + role + ", but " + user.getUsername()
+        if (!List.of(roles).contains(user.getRole().getRoleType())) {
+            throw new IllegalStateException("This needs the role " + Arrays.stream(roles).map(RoleType::name)
+                    .collect(Collectors.joining(" or ")) + ", but " + user.getUsername()
                     + " has the role " + user.getRole().getRoleType());
         }
         return user;

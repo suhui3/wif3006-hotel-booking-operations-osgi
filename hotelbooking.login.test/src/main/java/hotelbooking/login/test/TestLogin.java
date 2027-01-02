@@ -79,13 +79,17 @@ public class TestLogin {
                 () -> loginService.requireRole(RoleType.HOTEL_MANAGER).getUsername());
         testCase(12, "requireRole, another role", "This needs the role ADMIN, but " + manager.getUsername()
                 + " has the role HOTEL_MANAGER", () -> loginService.requireRole(RoleType.ADMIN));
-        testCase(13, "findCurrentUser, account deactivated after the login", "nobody", () -> {
+        testCase(13, "requireRole, one of two roles", manager.getUsername(),
+                () -> loginService.requireRole(RoleType.ADMIN, RoleType.HOTEL_MANAGER).getUsername());
+        testCase(14, "requireRole, two other roles", "This needs the role ADMIN or CUSTOMER, but " + manager.getUsername()
+                + " has the role HOTEL_MANAGER", () -> loginService.requireRole(RoleType.ADMIN, RoleType.CUSTOMER));
+        testCase(15, "findCurrentUser, account deactivated after the login", "nobody", () -> {
             manager.setActive(false);
             String username = currentUsername();
             manager.setActive(true);
             return username;
         });
-        testCase(14, "findCurrentUser, after logout", "nobody", () -> {
+        testCase(16, "findCurrentUser, after logout", "nobody", () -> {
             loginService.logout();
             return currentUsername();
         });

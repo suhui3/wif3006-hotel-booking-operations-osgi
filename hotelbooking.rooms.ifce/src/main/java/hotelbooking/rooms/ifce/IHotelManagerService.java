@@ -1,10 +1,12 @@
 package hotelbooking.rooms.ifce;
 
-import hotelbooking.model.HotelManager;
-import hotelbooking.model.User;
-
 public interface IHotelManagerService {
 
-    HotelManager findByUser(User user);
+    /**
+     * The id of the hotel manager with this user account. Services that check the owner of a hotel need it.
+     *
+     * @throws hotelbooking.model.exception.NotFoundException if the user is not a hotel manager
+     */
+    Long findManagerIdByUserId(Long userId);
 
 }
