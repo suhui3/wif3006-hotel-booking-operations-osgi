@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Demo Data
+Bundle-SymbolicName: hotelbooking.demodata
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.login.ifce,
+ hotelbooking.model,
+ hotelbooking.model.enums,
+ hotelbooking.rooms.ifce,
+ javax.persistence;version="2.2",
+ org.apache.aries.jpa.template;version="1.0.0"
+Service-Component: META-INF/component.xml

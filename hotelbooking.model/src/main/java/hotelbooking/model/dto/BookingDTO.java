@@ -1,0 +1,48 @@
+package hotelbooking.model.dto;
+
+import hotelbooking.model.enums.BookingStatus;
+import hotelbooking.model.enums.BookingStatusTrigger;
+import hotelbooking.model.enums.PaymentMethod;
+import hotelbooking.model.enums.PaymentStatus;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class BookingDTO {
+
+    private Long id;
+    private String confirmationNumber;
+    private LocalDateTime bookingDate;
+    private Long customerId;
+    private Long hotelId;
+    private LocalDate checkinDate;
+    private LocalDate checkoutDate;
+    private List<RoomSelectionDTO> roomSelections = new ArrayList<>();
+    private BigDecimal totalPrice;
+    private BigDecimal discountAmount;
+    private BigDecimal refundAmount;
+    private String hotelName;
+    private AddressDTO hotelAddress;
+    private String customerName;
+    private String customerEmail;
+    private PaymentStatus paymentStatus;
+    private PaymentMethod paymentMethod;
+    private BookingStatus status;
+    private LocalDateTime checkedInAt;
+    private LocalDateTime checkedOutAt;
+    private LocalDateTime cancelledAt;
+    private LocalDateTime statusChangedAt;
+    private BookingStatusTrigger lastStatusTrigger;
+
+}

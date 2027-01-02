@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
+
+    <scr:component name="hotelbooking.login.impl.PasswordHasher">
+        <implementation class="hotelbooking.login.impl.PasswordHasherImpl"/>
+        <service>
+            <provide interface="hotelbooking.login.ifce.IPasswordHasher"/>
+        </service>
+    </scr:component>
+
+    <!-- "immediate" keeps the component active, because it remembers who is logged in -->
+    <scr:component name="hotelbooking.login.impl.LoginService" immediate="true">
+        <implementation class="hotelbooking.login.impl.LoginServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.login.ifce.ILoginService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindPasswordHasher" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.IPasswordHasher"
+                   name="PasswordHasher"
+                   policy="static"/>
+    </scr:component>
+
+</components>

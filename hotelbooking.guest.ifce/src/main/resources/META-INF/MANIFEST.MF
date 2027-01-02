@@ -1,0 +1,12 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Guest Ifce
+Bundle-SymbolicName: hotelbooking.guest.ifce
+Bundle-Version: 1.0.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.model,
+ hotelbooking.model.dto,
+ hotelbooking.model.enums,
+ org.osgi.framework;version="1.3.0"
+Export-Package: hotelbooking.guest.ifce

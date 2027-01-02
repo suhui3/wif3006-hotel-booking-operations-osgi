@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence" version="2.2">
+
+    <!-- Karaf publishes a JpaTemplate and an EntityManagerFactory for this unit as services, with osgi.unit.name=hotelbooking -->
+    <persistence-unit name="hotelbooking" transaction-type="JTA">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <jta-data-source>osgi:service/javax.sql.DataSource/(osgi.jndi.service.name=hotelbooking)</jta-data-source>
+        <class>hotelbooking.model.Address</class>
+        <class>hotelbooking.model.Admin</class>
+        <class>hotelbooking.model.Availability</class>
+        <class>hotelbooking.model.BookedRoom</class>
+        <class>hotelbooking.model.Booking</class>
+        <class>hotelbooking.model.BookingNightPrice</class>
+        <class>hotelbooking.model.Customer</class>
+        <class>hotelbooking.model.Hotel</class>
+        <class>hotelbooking.model.HotelManager</class>
+        <class>hotelbooking.model.LoyaltyTransaction</class>
+        <class>hotelbooking.model.OutOfOrderBlock</class>
+        <class>hotelbooking.model.PasswordResetToken</class>
+        <class>hotelbooking.model.Payment</class>
+        <class>hotelbooking.model.PeakSeason</class>
+        <class>hotelbooking.model.PricingPolicy</class>
+        <class>hotelbooking.model.Review</class>
+        <class>hotelbooking.model.Role</class>
+        <class>hotelbooking.model.Room</class>
+        <class>hotelbooking.model.RoomAssignment</class>
+        <class>hotelbooking.model.RoomUnit</class>
+        <class>hotelbooking.model.ServiceRequest</class>
+        <class>hotelbooking.model.Staff</class>
+        <class>hotelbooking.model.User</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <!-- The table and column names of the Spring Boot version, such as room_unit. The formula in Room needs them -->
+            <property name="hibernate.physical_naming_strategy" value="org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy"/>
+            <!-- Without this, Hibernate logs an error while it asks the pooled connection for details it does not need -->
+            <property name="hibernate.temp.use_jdbc_metadata_defaults" value="false"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>

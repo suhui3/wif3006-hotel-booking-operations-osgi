@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Booking Data Impl
+Bundle-SymbolicName: hotelbooking.bookingdata.impl
+Bundle-Version: 1.0.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.bookingdata.ifce,
+ hotelbooking.model.dto,
+ hotelbooking.model.enums,
+ javax.persistence;version="2.2",
+ org.apache.aries.jpa.template;version="1.0.0"
+Service-Component: META-INF/component.xml
