@@ -6,6 +6,7 @@ Bundle-Version: 1.0.0.qualifier
 Bundle-RequiredExecutionEnvironment: JavaSE-17
 Import-Package: hotelbooking.login.ifce,
  hotelbooking.model,
+ hotelbooking.model.dto,
  hotelbooking.model.enums,
  hotelbooking.rooms.ifce,
  javax.persistence;version="2.2",

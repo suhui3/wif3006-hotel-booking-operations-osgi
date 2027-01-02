@@ -13,6 +13,7 @@ import hotelbooking.model.dto.RoomDTO;
 import hotelbooking.model.enums.BookingStatus;
 import hotelbooking.model.enums.RoleType;
 import hotelbooking.model.enums.RoomType;
+import hotelbooking.rooms.ifce.IHotelService;
 import org.apache.aries.jpa.template.JpaTemplate;
 
 import javax.persistence.EntityManager;
@@ -20,6 +21,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.function.Supplier;
 
 /**
@@ -63,6 +68,56 @@ abstract class DatabaseTestDriver {
         }
         System.out.println("Test case " + number + ": " + call + ": expected " + expected + ", returned " + actual
                 + ": " + (expected.equals(actual) ? "PASS" : "FAIL"));
+    }
+
+    /**
+     * For a case with several transactions, which see only the saved data of each other. It saves a hotel, a manager and a
+     * customer, and deletes them and the bookings of the hotel at the end.
+     */
+    protected Object withSavedHotel(IHotelService hotelService, HotelRegistrationDTO registration, SavedHotelCase operation) {
+        List<Role> rolesBefore = jpaTemplate.txExpr(em -> em.createQuery("SELECT r FROM Role r", Role.class).getResultList());
+        SavedHotel hotel = jpaTemplate.txExpr(em -> {
+            this.em = em;
+            HotelManager manager = newManager();
+            return new SavedHotel(hotelService.saveHotel(registration, manager.getId()).getId(), manager.getId(), newCustomer().getId());
+        });
+        try {
+            return operation.run(hotel);
+        } catch (Exception e) {
+            return "error: " + e;
+        } finally {
+            jpaTemplate.tx(em -> {
+                em.createQuery("SELECT b FROM Booking b WHERE b.hotel.id = :hotelId", Booking.class)
+                        .setParameter("hotelId", hotel.id()).getResultList().forEach(em::remove);
+                em.flush();
+                hotelService.deleteHotelById(hotel.id());
+                em.remove(em.find(Customer.class, hotel.customerId()));
+                em.remove(em.find(HotelManager.class, hotel.managerId()));
+                em.flush();
+                if (rolesBefore.isEmpty()) {
+                    // The demo data is created only in a database without roles
+                    em.createQuery("DELETE FROM Role").executeUpdate();
+                }
+            });
+        }
+    }
+
+    /**
+     * Runs all operations at the same moment, each in an own thread.
+     *
+     * @return how many of them returned true
+     */
+    protected int runAtTheSameTime(List<Callable<Boolean>> operations) throws Exception {
+        ExecutorService threads = Executors.newFixedThreadPool(operations.size());
+        try {
+            int succeeded = 0;
+            for (Future<Boolean> result : threads.invokeAll(operations)) {
+                succeeded += result.get() ? 1 : 0;
+            }
+            return succeeded;
+        } finally {
+            threads.shutdownNow();
+        }
     }
 
     protected HotelManager newManager() {
@@ -116,6 +171,15 @@ abstract class DatabaseTestDriver {
                 .setParameter("roleType", roleType).getResultList().stream().findFirst().orElseGet(() -> new Role(roleType));
         em.persist(role);
         return User.builder().username("test-" + UUID.randomUUID()).password("-").name("Test").lastName("User").role(role).build();
+    }
+
+    protected record SavedHotel(Long id, Long managerId, Long customerId) {
+    }
+
+    protected interface SavedHotelCase {
+
+        Object run(SavedHotel hotel) throws Exception;
+
     }
 
     private static class UndoTestData extends RuntimeException {

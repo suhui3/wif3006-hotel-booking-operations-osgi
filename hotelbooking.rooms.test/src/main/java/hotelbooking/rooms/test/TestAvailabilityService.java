@@ -4,7 +4,6 @@ import hotelbooking.model.Booking;
 import hotelbooking.model.Customer;
 import hotelbooking.model.HotelManager;
 import hotelbooking.model.OutOfOrderBlock;
-import hotelbooking.model.Role;
 import hotelbooking.model.RoomUnit;
 import hotelbooking.model.dto.MonthlyAvailabilityDTO;
 import hotelbooking.model.dto.RoomSelectionDTO;
@@ -18,11 +17,8 @@ import hotelbooking.rooms.ifce.IRoomUnitService;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 
 /**
  * Test driver for the IAvailabilityService service (UC-06). It knows only the interface. Except in the last case, every hotel
@@ -172,51 +168,12 @@ public class TestAvailabilityService extends DatabaseTestDriver {
         return "available";
     }
 
-    /**
-     * Each customer has an own thread and transaction. Transactions see only saved data of each other, so this case saves its
-     * hotel and bookings, and deletes them at the end.
-     */
-    private String bookLastSuites() {
-        List<Long> ids = new ArrayList<>();
-        List<Role> rolesBefore = jpaTemplate.txExpr(em -> em.createQuery("SELECT r FROM Role r", Role.class).getResultList());
-        jpaTemplate.tx(em -> {
-            this.em = em;
-            manager = newManager();
-            Customer customer = newCustomer();
-            Long hotelId = hotelService.saveHotel(registration(newName(), 0, 0, 0, 3), manager.getId()).getId();
-            ids.addAll(List.of(hotelId, customer.getId()));
-        });
-        Long hotelId = ids.get(0);
-        ExecutorService customers = Executors.newFixedThreadPool(CUSTOMERS);
-        try {
-            List<Callable<Boolean>> attempts = new ArrayList<>();
-            for (int i = 0; i < CUSTOMERS; i++) {
-                attempts.add(() -> bookOneSuite(hotelId, ids.get(1)));
-            }
-            int booked = 0;
-            for (Future<Boolean> attempt : customers.invokeAll(attempts)) {
-                booked += attempt.get() ? 1 : 0;
-            }
+    private Object bookLastSuites() {
+        return withSavedHotel(hotelService, registration(newName(), 0, 0, 0, 3), hotel -> {
+            int booked = runAtTheSameTime(Collections.nCopies(CUSTOMERS, () -> bookOneSuite(hotel.id(), hotel.customerId())));
             return booked + " booked, " + (CUSTOMERS - booked) + " rejected, "
-                    + availabilityService.availableForStay(hotelId, RoomType.SUITE, checkin, checkout) + " left";
-        } catch (Exception e) {
-            return "error: " + e;
-        } finally {
-            customers.shutdownNow();
-            jpaTemplate.tx(em -> {
-                em.createQuery("SELECT b FROM Booking b WHERE b.hotel.id = :hotelId", Booking.class)
-                        .setParameter("hotelId", hotelId).getResultList().forEach(em::remove);
-                em.flush();
-                hotelService.deleteHotelById(hotelId);
-                em.remove(em.find(Customer.class, ids.get(1)));
-                em.remove(em.find(HotelManager.class, manager.getId()));
-                em.flush();
-                if (rolesBefore.isEmpty()) {
-                    // The demo data is created only in a database without roles
-                    em.createQuery("DELETE FROM Role").executeUpdate();
-                }
-            });
-        }
+                    + availabilityService.availableForStay(hotel.id(), RoomType.SUITE, checkin, checkout) + " left";
+        });
     }
 
     // The same order as for a real booking: the check with its lock comes first

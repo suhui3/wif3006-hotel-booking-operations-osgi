@@ -10,5 +10,7 @@ Import-Package: hotelbooking.model,
  hotelbooking.model.exception,
  hotelbooking.rooms.ifce,
  javax.persistence;version="2.2",
- org.apache.aries.jpa.template;version="1.0.0"
+ org.apache.aries.jpa.template;version="1.0.0",
+ org.osgi.framework;version="1.6.0",
+ org.osgi.service.component;version="1.1.0"
 Service-Component: META-INF/component.xml

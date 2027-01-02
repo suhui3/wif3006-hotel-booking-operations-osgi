@@ -2,6 +2,7 @@ package hotelbooking.rooms.client;
 
 import hotelbooking.model.enums.RoomType;
 
+import java.math.BigDecimal;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -30,6 +31,14 @@ final class CommandInput {
         }
     }
 
+    static LocalDate checkinDate(String text) {
+        LocalDate date = date(text);
+        if (date.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Check-in date cannot be in the past");
+        }
+        return date;
+    }
+
     static YearMonth month(String text) {
         try {
             return YearMonth.parse(text);
@@ -56,6 +65,14 @@ final class CommandInput {
             // The message below
         }
         throw new IllegalArgumentException(text + " is not a price");
+    }
+
+    static BigDecimal percent(String text) {
+        try {
+            return new BigDecimal(text);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(text + " is not a percentage. Enter for example 20 or 12.5");
+        }
     }
 
 }

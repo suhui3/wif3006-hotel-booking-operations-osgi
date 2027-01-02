@@ -1,0 +1,10 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Peak Season Rule
+Bundle-SymbolicName: hotelbooking.rule.peakseason
+Bundle-Version: 1.0.0.qualifier
+Bundle-ActivationPolicy: lazy
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Import-Package: hotelbooking.model.dto,
+ hotelbooking.rooms.ifce
+Service-Component: META-INF/component.xml

@@ -29,6 +29,8 @@ import java.util.Set;
  */
 public class AccountsAndHotelsDemoData {
 
+    static final String SMALL_HOTEL = "Camel Boutique Hotel Berlin";
+
     private final Map<RoleType, Role> roles = new EnumMap<>(RoleType.class);
 
     private JpaTemplate jpaTemplate;
@@ -98,7 +100,7 @@ public class AccountsAndHotelsDemoData {
         Hotel interContinental = addHotel(manager2, "InterContinental Berlin", "Budapester Str. 2, Mitte, 10787",
                 "Berlin", "Germany", new int[]{45, 25, 10, 0}, new double[]{179, 256, 340, 0});
         // A small hotel, so that a room type sells out with a few bookings
-        Hotel camel = addHotel(manager2, "Camel Boutique Hotel Berlin", "Rosenthaler Str. 40, Mitte, 10178",
+        Hotel camel = addHotel(manager2, SMALL_HOTEL, "Rosenthaler Str. 40, Mitte, 10178",
                 "Berlin", "Germany", new int[]{4, 4, 2, 1}, new double[]{100, 160, 240, 400});
         markDirty(camel, Set.of("102", "203", "301"));
 

@@ -16,7 +16,6 @@ import org.osgi.service.component.ComponentContext;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -184,7 +183,7 @@ public class HotelOSGiClient {
         System.out.printf("%-10s %5s %12s%n", "Type", "Rooms", "Base price");
         for (RoomDTO room : hotel.getRoomDTOs()) {
             System.out.printf("%-10s %5d %12s%n", room.getRoomType().getDisplayName(), room.getRoomCount(),
-                    room.getPricePerNight() > 0 ? String.format(Locale.ENGLISH, "$%,.2f", room.getPricePerNight()) : "No price");
+                    room.getPricePerNight() > 0 ? CommandOutput.money(room.getPricePerNight()) : "No price");
         }
     }
 

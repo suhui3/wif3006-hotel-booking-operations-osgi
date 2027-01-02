@@ -30,7 +30,6 @@ import java.util.stream.Collectors;
  */
 public class AvailabilityOSGiClient {
 
-    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE dd MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
     private ComponentContext context;
@@ -86,11 +85,8 @@ public class AvailabilityOSGiClient {
      */
     public synchronized void free(Long hotelId, String checkin, String checkout) {
         loginService.requireRole(RoleType.CUSTOMER, RoleType.HOTEL_MANAGER);
-        LocalDate checkinDate = CommandInput.date(checkin);
+        LocalDate checkinDate = CommandInput.checkinDate(checkin);
         LocalDate checkoutDate = CommandInput.date(checkout);
-        if (checkinDate.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Check-in date cannot be in the past");
-        }
         HotelDTO hotel = hotelService.findHotelDtoById(hotelId);
 
         // The service checks the dates, so ask it before anything is printed
@@ -98,7 +94,7 @@ public class AvailabilityOSGiClient {
         for (RoomType roomType : RoomType.values()) {
             freeRooms.put(roomType, availabilityService.availableForStay(hotelId, roomType, checkinDate, checkoutDate));
         }
-        System.out.println(hotel.getName() + ", " + DAY.format(checkinDate) + " to " + DAY.format(checkoutDate));
+        System.out.println(hotel.getName() + ", " + CommandOutput.day(checkinDate) + " to " + CommandOutput.day(checkoutDate));
         for (RoomDTO room : hotel.getRoomDTOs()) {
             if (room.getRoomCount() > 0) {
                 int free = freeRooms.get(room.getRoomType());
@@ -164,7 +160,7 @@ public class AvailabilityOSGiClient {
         }
         System.out.println();
         for (int i = 0; i < availability.getNights().size(); i++) {
-            System.out.printf("%-16s", DAY.format(availability.getNights().get(i)));
+            System.out.printf("%-16s", CommandOutput.day(availability.getNights().get(i)));
             for (MonthlyAvailabilityDTO.Row row : availability.getRows()) {
                 System.out.printf("%14d", row.getFreeRooms().get(i));
             }

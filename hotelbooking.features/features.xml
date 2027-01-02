@@ -42,13 +42,17 @@
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.login.client/1.0.0-SNAPSHOT</bundle>
     </feature>
 
-    <feature name="hotelbooking-rooms" version="1.0.0" description="Module 2: implementation and client bundles">
+    <!-- The pricing rules start before the other bundles, so that no price is calculated without them -->
+    <feature name="hotelbooking-rooms" version="1.0.0" description="Module 2: implementation, pricing rule and client bundles">
         <feature>hotelbooking-shared</feature>
+        <bundle start-level="85">mvn:hotelbooking/hotelbooking.rule.peakseason/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="85">mvn:hotelbooking/hotelbooking.rule.weekend/1.0.0-SNAPSHOT</bundle>
+        <bundle start-level="85">mvn:hotelbooking/hotelbooking.rule.longstay/1.0.0-SNAPSHOT</bundle>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.impl/1.0.0-SNAPSHOT</bundle>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.rooms.client/1.0.0-SNAPSHOT</bundle>
     </feature>
 
-    <feature name="hotelbooking-demodata" version="1.0.0" description="Demo accounts, hotels and rooms">
+    <feature name="hotelbooking-demodata" version="1.0.0" description="Demo accounts, hotels, rooms and pricing rules">
         <feature>hotelbooking-rooms</feature>
         <bundle start-level="90">mvn:hotelbooking/hotelbooking.demodata/1.0.0-SNAPSHOT</bundle>
     </feature>

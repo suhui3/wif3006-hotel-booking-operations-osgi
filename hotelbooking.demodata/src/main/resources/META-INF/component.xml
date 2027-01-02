@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <components xmlns:scr="http://www.osgi.org/xmlns/scr/v1.1.0">
 
-    <scr:component name="hotelbooking.demodata.AccountsAndHotels">
+    <!-- The service lets other demo data refer to this component, so that it starts after the accounts and hotels exist -->
+    <scr:component name="hotelbooking.demodata.AccountsAndHotels" immediate="true">
         <implementation class="hotelbooking.demodata.AccountsAndHotelsDemoData"/>
+        <service>
+            <provide interface="hotelbooking.demodata.AccountsAndHotelsDemoData"/>
+        </service>
         <reference bind="setJpaTemplate" cardinality="1..1"
                    interface="org.apache.aries.jpa.template.JpaTemplate"
                    name="JpaTemplate"
@@ -15,6 +19,23 @@
         <reference bind="setRoomNumbering" cardinality="1..1"
                    interface="hotelbooking.rooms.ifce.IRoomNumbering"
                    name="IRoomNumbering"
+                   policy="static"/>
+    </scr:component>
+
+    <scr:component name="hotelbooking.demodata.RoomPricing">
+        <implementation class="hotelbooking.demodata.RoomPricingDemoData"/>
+        <reference bind="setAccountsAndHotels" cardinality="1..1"
+                   interface="hotelbooking.demodata.AccountsAndHotelsDemoData"
+                   name="AccountsAndHotels"
+                   policy="static"/>
+        <reference bind="setJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="setPricingSettingsService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IPricingSettingsService"
+                   name="IPricingSettingsService"
                    policy="static"/>
     </scr:component>
 

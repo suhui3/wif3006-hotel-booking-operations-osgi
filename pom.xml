@@ -24,6 +24,9 @@
         <!-- Modules 1 to 5 -->
         <module>hotelbooking.guest.ifce</module>
         <module>hotelbooking.rooms.ifce</module>
+        <module>hotelbooking.rule.peakseason</module>
+        <module>hotelbooking.rule.weekend</module>
+        <module>hotelbooking.rule.longstay</module>
         <module>hotelbooking.rooms.impl</module>
         <module>hotelbooking.rooms.client</module>
         <module>hotelbooking.rooms.test</module>

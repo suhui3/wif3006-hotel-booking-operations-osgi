@@ -47,6 +47,16 @@ The first start creates the tables and the demo data. Now log in and try a comma
 hotel:login manager2@hotel.com 1
 rooms:hotels
 rooms:availability 7
+rooms:quote 7 2027-03-19 2027-03-22 DOUBLE:2
+```
+
+Each pricing rule is a bundle of its own. Stop the weekend rule and ask for the same price again: it is lower. Start the rule, and the old price is back:
+
+```
+bundle:stop hotelbooking.rule.weekend
+rooms:quote 7 2027-03-19 2027-03-22 DOUBLE:2
+bundle:start hotelbooking.rule.weekend
+rooms:quote 7 2027-03-19 2027-03-22 DOUBLE:2
 ```
 
 Stop an implementation and start it again. The commands of its client disappear and come back:
@@ -75,6 +85,10 @@ Leave Karaf with `shutdown -f`.
 | UC-06 | Show the free rooms for each night of a month. Without a month, it is the current one | Manager | `rooms:availability 7 2027-03` |
 | UC-06 | List the numbered rooms | Manager | `rooms:units 7` |
 | UC-06 | Add numbered rooms | Manager | `rooms:addRooms 7 SUITE 402 403` |
+| UC-07 | Show the price of each night and the total. Each selected room type is `type:rooms`. It does not check whether the rooms are free | Customer, manager | `rooms:quote 7 2027-03-19 2027-03-22 DOUBLE:2 SUITE:1` |
+| UC-07 | Show the pricing rules of a hotel | Manager | `rooms:pricing 7` |
+| UC-07 | Change the weekend surcharge or the long-stay discount, in percent | Manager | `rooms:editPricing 7 weekend 25`<br>`rooms:editPricing 7 longStay 12.5` |
+| UC-07 | Add a peak season with its first night, last night and increase in percent, or delete the one that starts on a date | Manager | `rooms:addSeason 7 "Easter" 2027-03-26 2027-03-29 30`<br>`rooms:deleteSeason 7 2027-03-26` |
 | | Suggest room numbers, or check the form of one | Everyone | `rooms:numbers DOUBLE 3`<br>`rooms:check 12a` |
 
 ### Demo accounts
@@ -110,8 +124,8 @@ karaf/apache-karaf-4.4.14/bin/client -u karaf -p karaf
 |---|---|
 | `hotelbooking-database` | Hibernate, transactions and the connection to MySQL |
 | `hotelbooking-shared` | The database, the model, all interface bundles, Booking Data and the login |
-| `hotelbooking-rooms` | The shared part, and the implementation and client of Module 2 |
-| `hotelbooking-demodata` | Module 2 and the demo accounts, hotels and rooms |
+| `hotelbooking-rooms` | The shared part, and the implementation, the three pricing rules and the client of Module 2 |
+| `hotelbooking-demodata` | Module 2 and the demo accounts, hotels, rooms and pricing rules |
 | `hotelbooking-shared-test`, `hotelbooking-rooms-test` | The test driver bundles. They print their results in the console |
 | `hotelbooking-storagetest` | The storage test. It compares two ways to save data. Cases 6 and 8 each fail for one of them |
 
@@ -125,11 +139,12 @@ Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` ar
 | `hotelbooking.bookingdata` `.ifce` `.impl` `.test` | Read-only booking data, so that other modules do not depend on Module 3 |
 | `hotelbooking.login` `.ifce` `.impl` `.client` `.test` | Login per console, role check and password hashing |
 | `hotelbooking.guest.ifce` | Module 1: accounts and loyalty |
-| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. Still to do: pricing (UC-07), rooms out of order (UC-08), upgrade (UC-09) and occupancy report (UC-10) |
+| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, upgrade and occupancy report. Still to do: rooms out of order (UC-08), upgrade (UC-09) and occupancy report (UC-10) |
+| `hotelbooking.rule.peakseason`, `.weekend`, `.longstay` | Module 2: one pricing rule each. They implement `IPricingRule`, and `hotelbooking.rooms.impl` uses every rule that is running. A new rule is one more bundle, without a change to the others |
 | `hotelbooking.reservation.ifce` | Module 3: bookings, payment, refund and bill |
 | `hotelbooking.frontdesk.ifce` | Module 4: staff, front desk and housekeeping |
 | `hotelbooking.experience.ifce` | Module 5: hotel search, ranking, reviews and service requests |
-| `hotelbooking.demodata` | Demo accounts, hotels and rooms |
+| `hotelbooking.demodata` | Demo accounts, hotels, rooms and pricing rules |
 
 An `.ifce` bundle has only interfaces. An `.impl` bundle exports no package. A `.client` bundle offers shell commands and knows only the interfaces. A `.test` bundle is a test driver.
 
@@ -143,4 +158,4 @@ An `.ifce` bundle has only interfaces. An `.impl` bundle exports no package. A `
 3. The name of a command is the name of its method, so it cannot have a hyphen. In the method, first call `loginService.requireRole(...)` with the allowed roles, and then `InputValidator.requireValid(...)` for what the user typed.
 4. Return DTOs to a client, not entities. Outside a transaction, the linked objects of an entity can no longer be loaded.
 5. If you use a class from another bundle, add its package to `Import-Package`. Maven does not notice a missing one: it shows up only when the bundle runs in Karaf.
-6. Add demo data as one more component in `hotelbooking.demodata`. Let it check first whether its data already exists, because it runs at every start.
+6. Add demo data as one more component in `hotelbooking.demodata`, like `RoomPricingDemoData`. Its reference to `AccountsAndHotelsDemoData` makes it start after the accounts and hotels exist. Let it check first whether its data already exists, because it runs at every start.

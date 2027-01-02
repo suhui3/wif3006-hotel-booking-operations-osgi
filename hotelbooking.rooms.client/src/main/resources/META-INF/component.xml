@@ -82,4 +82,40 @@
                    policy="static"/>
     </scr:component>
 
+    <scr:component name="hotelbooking.rooms.client.Pricing" immediate="true">
+        <implementation class="hotelbooking.rooms.client.PricingOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function">
+            quote
+            pricing
+            editPricing
+            addSeason
+            deleteSeason
+        </property>
+        <service>
+            <provide interface="hotelbooking.rooms.client.PricingOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IPricingService"
+                   name="PricingService"
+                   policy="dynamic"
+                   unbind="lostService"/>
+        <reference bind="bindPricingSettingsService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IPricingSettingsService"
+                   name="IPricingSettingsService"
+                   policy="static"/>
+        <reference bind="bindHotelService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelService"
+                   name="IHotelService"
+                   policy="static"/>
+        <reference bind="bindHotelManagerService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelManagerService"
+                   name="IHotelManagerService"
+                   policy="static"/>
+        <reference bind="bindLoginService" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.ILoginService"
+                   name="ILoginService"
+                   policy="static"/>
+    </scr:component>
+
 </components>
