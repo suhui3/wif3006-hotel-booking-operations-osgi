@@ -1,7 +1,6 @@
 package hotelbooking.rooms.client;
 
 import hotelbooking.login.ifce.ILoginService;
-import hotelbooking.model.dto.NightPriceDTO;
 import hotelbooking.model.dto.PeakSeasonDTO;
 import hotelbooking.model.dto.PricingSettingsDTO;
 import hotelbooking.model.dto.RoomSelectionDTO;
@@ -17,7 +16,7 @@ import org.osgi.service.component.ComponentContext;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -83,7 +82,7 @@ public class PricingOSGiClient {
         loginService.requireRole(RoleType.CUSTOMER, RoleType.HOTEL_MANAGER);
         LocalDate checkinDate = CommandInput.checkinDate(checkin);
         LocalDate checkoutDate = CommandInput.date(checkout);
-        List<RoomSelectionDTO> selections = readSelections(rooms);
+        List<RoomSelectionDTO> selections = Arrays.stream(rooms).map(CommandInput::selection).toList();
         String hotelName = hotelService.findHotelDtoById(hotelId).getName();
 
         StayQuoteDTO quote = pricingService.quote(hotelId, checkinDate, checkoutDate, selections);
@@ -91,13 +90,7 @@ public class PricingOSGiClient {
             throw new IllegalArgumentException("Select at least one room");
         }
         System.out.println(hotelName + ", " + CommandOutput.day(checkinDate) + " to " + CommandOutput.day(checkoutDate));
-        System.out.printf("%-16s %-12s %12s %22s %14s%n", "Night", "Rooms", "Base price", "Surcharge or discount", "Amount");
-        for (NightPriceDTO line : quote.getLines()) {
-            System.out.printf("%-16s %-12s %12s %22s %14s%n", CommandOutput.day(line.getNight()),
-                    line.getQuantity() + " x " + line.getRoomType().getDisplayName(), CommandOutput.money(line.getBaseRate()),
-                    adjustment(line.getAdjustment()), CommandOutput.money(line.getAmount()));
-        }
-        System.out.printf("%-65s %14s%n", "Total", CommandOutput.money(quote.getTotal()));
+        CommandOutput.printNightPrices(quote.getLines(), quote.getTotal());
     }
 
     /**
@@ -167,18 +160,6 @@ public class PricingOSGiClient {
         print(hotelId, pricingSettingsService.findSettings(hotelId));
     }
 
-    private List<RoomSelectionDTO> readSelections(String... rooms) {
-        List<RoomSelectionDTO> selections = new ArrayList<>();
-        for (String room : rooms) {
-            String[] parts = room.split(":");
-            if (parts.length != 2) {
-                throw new IllegalArgumentException("Enter each room type as type:rooms, for example DOUBLE:2");
-            }
-            selections.add(new RoomSelectionDTO(CommandInput.roomType(parts[0]), CommandInput.count(parts[1])));
-        }
-        return selections;
-    }
-
     private void print(Long hotelId, PricingSettingsDTO settings) {
         System.out.println(hotelService.findHotelDtoById(hotelId).getName() + ", pricing rules");
         System.out.println("Weekend surcharge: " + percent(settings.getWeekendSurchargePercent()) + " on Friday and Saturday nights");
@@ -197,14 +178,6 @@ public class PricingOSGiClient {
 
     private String percent(BigDecimal percent) {
         return percent.stripTrailingZeros().toPlainString() + "%";
-    }
-
-    private String adjustment(BigDecimal adjustment) {
-        return switch (adjustment.signum()) {
-            case 0 -> "-";
-            case 1 -> "+ " + CommandOutput.money(adjustment);
-            default -> "- " + CommandOutput.money(adjustment.abs());
-        };
     }
 
 }

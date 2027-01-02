@@ -1,5 +1,6 @@
 package hotelbooking.rooms.client;
 
+import hotelbooking.model.dto.RoomSelectionDTO;
 import hotelbooking.model.enums.RoomType;
 
 import java.math.BigDecimal;
@@ -53,6 +54,17 @@ final class CommandInput {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(text + " is not a number of rooms");
         }
+    }
+
+    /**
+     * @param text type:rooms, for example DOUBLE:2
+     */
+    static RoomSelectionDTO selection(String text) {
+        String[] parts = text.split(":");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Enter each room type as type:rooms, for example DOUBLE:2");
+        }
+        return new RoomSelectionDTO(roomType(parts[0]), count(parts[1]));
     }
 
     static double price(String text) {

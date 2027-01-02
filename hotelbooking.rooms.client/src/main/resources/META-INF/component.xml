@@ -156,4 +156,26 @@
                    policy="static"/>
     </scr:component>
 
+    <scr:component name="hotelbooking.rooms.client.Upgrade" immediate="true">
+        <implementation class="hotelbooking.rooms.client.UpgradeOSGiClient"/>
+        <property name="osgi.command.scope" value="rooms"/>
+        <property name="osgi.command.function" value="upgrade"/>
+        <service>
+            <provide interface="hotelbooking.rooms.client.UpgradeOSGiClient"/>
+        </service>
+        <reference bind="gotService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IUpgradeService"
+                   name="UpgradeService"
+                   policy="dynamic"
+                   unbind="lostService"/>
+        <reference bind="bindHotelService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IHotelService"
+                   name="IHotelService"
+                   policy="static"/>
+        <reference bind="bindLoginService" cardinality="1..1"
+                   interface="hotelbooking.login.ifce.ILoginService"
+                   name="ILoginService"
+                   policy="static"/>
+    </scr:component>
+
 </components>

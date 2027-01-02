@@ -91,6 +91,7 @@ Leave Karaf with `shutdown -f`.
 | UC-07 | Add a peak season with its first night, last night and increase in percent, or delete the one that starts on a date | Manager | `rooms:addSeason 7 "Easter" 2027-03-26 2027-03-29 30`<br>`rooms:deleteSeason 7 2027-03-26` |
 | UC-08 | Put a room out of order from its first blocked night until the day it is back in service. If bookings need the room, they are listed and nothing is saved | Manager | `rooms:block 7 202 2027-03-01 2027-03-03 "Water leak"` |
 | UC-08 | List the rooms that are out of order now or later. Put one back in service with the ID from this list: a block that has already started ends today, a later one is deleted | Manager | `rooms:blocks 7`<br>`rooms:unblock 7 2` |
+| UC-09 | When a room type is sold out for a stay, suggest the next higher type with enough free rooms, and show the price difference. There are no demo bookings yet, so first put both deluxe rooms out of order | Customer, manager | `rooms:block 7 301 2027-03-15 2027-03-17 Paint`<br>`rooms:block 7 302 2027-03-15 2027-03-17 Paint`<br>`rooms:upgrade 7 2027-03-15 2027-03-17 DELUXE:1` |
 | | Suggest room numbers, or check the form of one | Everyone | `rooms:numbers DOUBLE 3`<br>`rooms:check 12a` |
 
 ### Demo accounts
@@ -141,7 +142,7 @@ Each folder `hotelbooking.*` is one bundle. `MANIFEST.MF` and `component.xml` ar
 | `hotelbooking.bookingdata` `.ifce` `.impl` `.test` | Read-only booking data, so that other modules do not depend on Module 3 |
 | `hotelbooking.login` `.ifce` `.impl` `.client` `.test` | Login per console, role check and password hashing |
 | `hotelbooking.guest.ifce` | Module 1: accounts and loyalty |
-| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, out-of-order rooms, upgrade and occupancy report. Still to do: upgrade (UC-09) and occupancy report (UC-10) |
+| `hotelbooking.rooms` `.ifce` `.impl` `.client` `.test` | Module 2: hotels, rooms, availability, pricing, out-of-order rooms, upgrade and occupancy report. Still to do: occupancy report (UC-10) |
 | `hotelbooking.rule.peakseason`, `.weekend`, `.longstay` | Module 2: one pricing rule each. They implement `IPricingRule`, and `hotelbooking.rooms.impl` uses every rule that is running. A new rule is one more bundle, without a change to the others |
 | `hotelbooking.reservation.ifce` | Module 3: bookings, payment, refund and bill |
 | `hotelbooking.frontdesk.ifce` | Module 4: staff, front desk and housekeeping |

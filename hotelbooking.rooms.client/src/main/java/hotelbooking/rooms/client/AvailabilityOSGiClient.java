@@ -98,7 +98,8 @@ public class AvailabilityOSGiClient {
         for (RoomDTO room : hotel.getRoomDTOs()) {
             if (room.getRoomCount() > 0) {
                 int free = freeRooms.get(room.getRoomType());
-                System.out.printf("%-10s %s%n", room.getRoomType().getDisplayName(), free > 0 ? free + " available" : "Sold out");
+                System.out.printf("%-10s %s%n", room.getRoomType().getDisplayName(), free > 0 ? free + " available"
+                        : "Sold out. See an upgrade: rooms:upgrade " + String.join(" ", hotelId.toString(), checkin, checkout, room.getRoomType() + ":1"));
             }
         }
     }

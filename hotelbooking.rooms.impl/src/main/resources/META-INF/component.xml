@@ -159,4 +159,24 @@
                    unbind="lostRule"/>
     </scr:component>
 
+    <scr:component name="hotelbooking.rooms.impl.UpgradeService">
+        <implementation class="hotelbooking.rooms.impl.UpgradeServiceImpl"/>
+        <service>
+            <provide interface="hotelbooking.rooms.ifce.IUpgradeService"/>
+        </service>
+        <reference bind="bindJpaTemplate" cardinality="1..1"
+                   interface="org.apache.aries.jpa.template.JpaTemplate"
+                   name="JpaTemplate"
+                   policy="static"
+                   target="(osgi.unit.name=hotelbooking)"/>
+        <reference bind="bindAvailabilityService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IAvailabilityService"
+                   name="IAvailabilityService"
+                   policy="static"/>
+        <reference bind="bindPricingService" cardinality="1..1"
+                   interface="hotelbooking.rooms.ifce.IPricingService"
+                   name="IPricingService"
+                   policy="static"/>
+    </scr:component>
+
 </components>
